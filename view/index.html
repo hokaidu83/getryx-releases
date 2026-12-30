@@ -26,7 +26,7 @@
       height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", Arial, sans-serif;
       overflow: hidden;
     }
     #map {
@@ -53,18 +53,20 @@
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 13px;
-      border-radius: 999px;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.4px;
       color: var(--text);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      min-width: 0;
+      white-space: nowrap;
     }
     .brand-dot {
       width: 9px;
@@ -74,6 +76,43 @@
       box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
       flex-shrink: 0;
     }
+    .topbar-controls {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .layer-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      gap: 2px;
+    }
+    .layer-opt {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .layer-opt.active {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+    .layer-opt:active { transform: scale(0.97); }
     .lang-wrap {
       pointer-events: auto;
       position: relative;
@@ -81,20 +120,25 @@
     .lang-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: 999px;
+      gap: 5px;
+      padding: 8px 11px;
+      border-radius: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .lang-btn:active { transform: scale(0.97); }
+    @media (max-width: 400px) {
+      .brand { padding: 7px 9px; font-size: 11px; }
+      .layer-opt { padding: 5px 7px; font-size: 11px; }
+      .lang-btn { padding: 7px 9px; font-size: 11px; }
+    }
     .lang-menu {
       display: none;
       position: absolute;
@@ -359,12 +403,18 @@
       <span class="brand-dot"></span>
       <span>MY LAND GLOBAL</span>
     </div>
-    <div class="lang-wrap">
-      <button type="button" id="langBtn" class="lang-btn" aria-haspopup="listbox" aria-expanded="false">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <span id="langBtnText">EN</span>
-      </button>
-      <div id="langMenu" class="lang-menu" role="listbox"></div>
+    <div class="topbar-controls">
+      <div id="layerSwitch" class="layer-switch" role="group" aria-label="Map layer" style="display:none;">
+        <button type="button" id="satLayerBtn" class="layer-opt active">Satellite</button>
+        <button type="button" id="mapLayerBtn" class="layer-opt">Map</button>
+      </div>
+      <div class="lang-wrap">
+        <button type="button" id="langBtn" class="lang-btn" aria-haspopup="listbox" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="langBtnText">EN</span>
+        </button>
+        <div id="langMenu" class="lang-menu" role="listbox"></div>
+      </div>
     </div>
   </header>
 
@@ -407,7 +457,7 @@
           <span id="downloadKmlText">Download KML</span>
         </button>
       </div>
-      <a id="ctaBtn" class="btn btn-outline-green" href="https://github.com/hokaidu83/getryx-releases/releases/latest" target="_blank" rel="noopener noreferrer">
+      <a id="ctaBtn" class="btn btn-outline-green" href="https://hokaidu83.github.io/getryx-releases/download/" target="_blank" rel="noopener noreferrer">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         <span id="ctaText">Create your own land map</span>
       </a>
@@ -420,7 +470,7 @@
       <div class="brand-dot" style="margin:0 auto 14px;width:12px;height:12px;"></div>
       <h1 id="emptyTitle">No land data in this link</h1>
       <p id="emptyDesc">Open a valid share link generated from the My Land Global app to view the polygon on satellite imagery.</p>
-      <a id="emptyCtaBtn" class="btn btn-green" href="https://github.com/hokaidu83/getryx-releases/releases/latest" target="_blank" rel="noopener noreferrer">
+      <a id="emptyCtaBtn" class="btn btn-green" href="https://hokaidu83.github.io/getryx-releases/download/" target="_blank" rel="noopener noreferrer">
         <span id="emptyCtaText">Create your own land map</span>
       </a>
     </div>
@@ -429,7 +479,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     (function () {
-      var DEFAULT_DOWNLOAD = 'https://github.com/hokaidu83/getryx-releases/releases/latest';
+      var DEFAULT_DOWNLOAD = 'https://hokaidu83.github.io/getryx-releases/download/';
       var LANGS = [
         { code: 'id', name: 'Bahasa Indonesia', rtl: false, locale: 'id-ID', commaDec: true },
         { code: 'en', name: 'English', rtl: false, locale: 'en-US', commaDec: false },
@@ -454,6 +504,8 @@
           ptMany: 'titik',
           polyOne: 'polygon',
           polyMany: 'polygon',
+          layerSat: 'Satelit',
+          layerMap: 'Peta',
           directions: 'Petunjuk Arah',
           downloadKml: 'Unduh KML',
           cta: 'Buat bidangmu sendiri',
@@ -475,6 +527,8 @@
           ptMany: 'points',
           polyOne: 'polygon',
           polyMany: 'polygons',
+          layerSat: 'Satellite',
+          layerMap: 'Map',
           directions: 'Directions',
           downloadKml: 'Download KML',
           cta: 'Create your own land map',
@@ -496,6 +550,8 @@
           ptMany: 'बिंदु',
           polyOne: 'बहुभुज',
           polyMany: 'बहुभुज',
+          layerSat: 'सैटेलाइट',
+          layerMap: 'नक्शा',
           directions: 'दिशा-निर्देश',
           downloadKml: 'KML डाउनलोड करें',
           cta: 'अपना खुद का नक्शा बनाएं',
@@ -517,6 +573,8 @@
           ptMany: 'titik',
           polyOne: 'poligon',
           polyMany: 'poligon',
+          layerSat: 'Satelit',
+          layerMap: 'Peta',
           directions: 'Arah Jalan',
           downloadKml: 'Muat Turun KML',
           cta: 'Buat pelan tanah anda sendiri',
@@ -538,6 +596,8 @@
           ptMany: 'maki',
           polyOne: 'polygon',
           polyMany: 'polygon',
+          layerSat: 'Satelaiti',
+          layerMap: 'Taswira',
           directions: 'Hanyar Zuwa',
           downloadKml: 'Zazzage KML',
           cta: 'Ƙirƙiri taswirar filinka',
@@ -559,6 +619,8 @@
           ptMany: 'pontos',
           polyOne: 'polígono',
           polyMany: 'polígonos',
+          layerSat: 'Satélite',
+          layerMap: 'Mapa',
           directions: 'Rotas',
           downloadKml: 'Baixar KML',
           cta: 'Crie seu próprio mapa',
@@ -580,6 +642,8 @@
           ptMany: 'puntos',
           polyOne: 'polígono',
           polyMany: 'polígonos',
+          layerSat: 'Satélite',
+          layerMap: 'Mapa',
           directions: 'Cómo llegar',
           downloadKml: 'Descargar KML',
           cta: 'Crea tu propio mapa',
@@ -601,6 +665,8 @@
           ptMany: 'nukta',
           polyOne: 'poligoni',
           polyMany: 'poligoni',
+          layerSat: 'Setilaiti',
+          layerMap: 'Ramani',
           directions: 'Maelekezo',
           downloadKml: 'Pakua KML',
           cta: 'Tengeneza ramani yako mwenyewe',
@@ -612,17 +678,23 @@
         }
       };
 
-      function detectLang() {
+      function detectLangState() {
         var qs = new URLSearchParams(window.location.search);
         var forced = (qs.get('lang') || '').toLowerCase().trim();
-        if (I18N[forced]) return forced;
+        var forcedPrimary = forced ? forced.split(/[-_]/)[0] : '';
+        if (forcedPrimary === 'in') forcedPrimary = 'id';
+        if (forcedPrimary === 'ar') return { code: 'en', rtl: true };
+        if (forcedPrimary && I18N[forcedPrimary]) return { code: forcedPrimary, rtl: false };
         var list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+        var firstPrimary = String(list[0] || '').toLowerCase().split(/[-_]/)[0];
+        var isRtl = firstPrimary === 'ar';
         for (var i = 0; i < list.length; i++) {
           var raw = String(list[i] || '').toLowerCase().split(/[-_]/)[0];
           if (raw === 'in') raw = 'id';
-          if (I18N[raw]) return raw;
+          if (raw === 'ar') return { code: 'en', rtl: true };
+          if (I18N[raw]) return { code: raw, rtl: isRtl };
         }
-        return 'en';
+        return { code: 'en', rtl: isRtl };
       }
 
       function escapeXml(str) {
@@ -687,7 +759,8 @@
             }
           }
           if (!validPolys.length) return null;
-          var dlUrl = (typeof obj.u === 'string' && /^https:\/\//.test(obj.u)) ? obj.u : DEFAULT_DOWNLOAD;
+          var rawUrl = (typeof obj.u === 'string' && /^https:\/\//.test(obj.u)) ? obj.u : DEFAULT_DOWNLOAD;
+          var dlUrl = /\/releases(\/|$)/.test(rawUrl) ? DEFAULT_DOWNLOAD : rawUrl;
           return {
             title: typeof obj.t === 'string' ? obj.t.trim() : '',
             owner: typeof obj.o === 'string' ? obj.o.trim() : '',
@@ -712,43 +785,115 @@
         return [sumLat / count, sumLng / count];
       }
 
-      function haversineM(a, b) {
-        var R = 6371008.8;
-        var dLat = (b[0] - a[0]) * Math.PI / 180;
-        var dLng = (b[1] - a[1]) * Math.PI / 180;
-        var lat1 = a[0] * Math.PI / 180;
-        var lat2 = b[0] * Math.PI / 180;
-        var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+      var WGS84_A = 6378137.0;
+      var WGS84_F = 1.0 / 298.257223563;
+      var WGS84_E2 = 2.0 * WGS84_F - WGS84_F * WGS84_F;
+      var WGS84_EP2 = WGS84_E2 / (1.0 - WGS84_E2);
+      var UTM_K0 = 0.9996;
+
+      function computeUtmZone(lng) {
+        return (((Math.floor((lng + 180.0) / 6.0) | 0) % 60) + 60) % 60 + 1;
       }
 
-      function approxAreaM2(pts) {
+      function latLngToUtm(lat, lng, forcedZone) {
+        var clampedLat = Math.max(-80.0, Math.min(84.0, lat));
+        var zone = forcedZone || computeUtmZone(lng);
+        var lonOriginDeg = (zone - 1) * 6.0 - 180.0 + 3.0;
+        var latRad = clampedLat * Math.PI / 180.0;
+        var lonRad = lng * Math.PI / 180.0;
+        var lonOriginRad = lonOriginDeg * Math.PI / 180.0;
+
+        var sinLat = Math.sin(latRad);
+        var cosLat = Math.cos(latRad);
+        var tanLat = Math.tan(latRad);
+
+        var n = WGS84_A / Math.sqrt(1.0 - WGS84_E2 * sinLat * sinLat);
+        var t = tanLat * tanLat;
+        var c = WGS84_EP2 * cosLat * cosLat;
+        var aTerm = cosLat * (lonRad - lonOriginRad);
+
+        var e4 = WGS84_E2 * WGS84_E2;
+        var e6 = e4 * WGS84_E2;
+        var m = WGS84_A * (
+          (1.0 - WGS84_E2 / 4.0 - 3.0 * e4 / 64.0 - 5.0 * e6 / 256.0) * latRad -
+          (3.0 * WGS84_E2 / 8.0 + 3.0 * e4 / 32.0 + 45.0 * e6 / 1024.0) * Math.sin(2.0 * latRad) +
+          (15.0 * e4 / 256.0 + 45.0 * e6 / 1024.0) * Math.sin(4.0 * latRad) -
+          (35.0 * e6 / 3072.0) * Math.sin(6.0 * latRad)
+        );
+
+        var a2 = aTerm * aTerm;
+        var a3 = a2 * aTerm;
+        var a4 = a3 * aTerm;
+        var a5 = a4 * aTerm;
+        var a6 = a5 * aTerm;
+
+        var easting = UTM_K0 * n * (
+          aTerm +
+          (1.0 - t + c) * a3 / 6.0 +
+          (5.0 - 18.0 * t + t * t + 72.0 * c - 58.0 * WGS84_EP2) * a5 / 120.0
+        ) + 500000.0;
+
+        var northing = UTM_K0 * (
+          m + n * tanLat * (
+            a2 / 2.0 +
+            (5.0 - t + 9.0 * c + 4.0 * c * c) * a4 / 24.0 +
+            (61.0 - 58.0 * t + t * t + 600.0 * c - 330.0 * WGS84_EP2) * a6 / 720.0
+          )
+        );
+        if (clampedLat < 0.0) northing += 10000000.0;
+        return { easting: easting, northing: northing };
+      }
+
+      function roundCoord2(v) {
+        return Math.round(v * 100.0) / 100.0;
+      }
+
+      function roundArea1(v) {
+        return Math.round(v * 10.0) / 10.0;
+      }
+
+      function projectPointsToUtm(pts) {
+        if (!pts.length) return [];
+        var sumLng = 0;
+        for (var i = 0; i < pts.length; i++) sumLng += pts[i][1];
+        var zone = computeUtmZone(sumLng / pts.length);
+        var out = [];
+        for (var j = 0; j < pts.length; j++) {
+          var u = latLngToUtm(pts[j][0], pts[j][1], zone);
+          out.push([roundCoord2(u.easting), roundCoord2(u.northing)]);
+        }
+        return out;
+      }
+
+      function utmAreaM2(pts) {
         if (pts.length < 3) return 0;
-        var refLat = pts[0][0] * Math.PI / 180;
-        var mPerLat = 111132.92;
-        var mPerLng = 111319.49 * Math.cos(refLat);
+        var utm = projectPointsToUtm(pts);
+        var oE = utm[0][0], oN = utm[0][1];
         var sum = 0;
-        for (var i = 0; i < pts.length; i++) {
-          var p1 = pts[i], p2 = pts[(i + 1) % pts.length];
-          var x1 = (p1[1] - pts[0][1]) * mPerLng;
-          var y1 = (p1[0] - pts[0][0]) * mPerLat;
-          var x2 = (p2[1] - pts[0][1]) * mPerLng;
-          var y2 = (p2[0] - pts[0][0]) * mPerLat;
+        for (var i = 0; i < utm.length; i++) {
+          var j = (i + 1) % utm.length;
+          var x1 = utm[i][0] - oE, y1 = utm[i][1] - oN;
+          var x2 = utm[j][0] - oE, y2 = utm[j][1] - oN;
           sum += (x1 * y2 - x2 * y1);
         }
         return Math.abs(sum) * 0.5;
       }
 
-      function approxPerimM(pts) {
+      function utmPerimM(pts) {
+        if (pts.length < 2) return 0;
+        var utm = projectPointsToUtm(pts);
+        var edgeCount = pts.length >= 3 ? pts.length : pts.length - 1;
         var sum = 0;
-        for (var i = 0; i < pts.length; i++) {
-          sum += haversineM(pts[i], pts[(i + 1) % pts.length]);
+        for (var i = 0; i < edgeCount; i++) {
+          var a = utm[i], b = utm[(i + 1) % utm.length];
+          sum += roundCoord2(Math.hypot(b[0] - a[0], b[1] - a[1]));
         }
         return sum;
       }
 
       function formatNum(num, digits, langObj) {
-        return Number(num || 0).toLocaleString(langObj.locale, {
+        var fmtLocale = langObj && langObj.commaDec ? 'id-ID' : 'en-US';
+        return Number(num || 0).toLocaleString(fmtLocale, {
           minimumFractionDigits: digits,
           maximumFractionDigits: digits
         });
@@ -783,13 +928,50 @@
         return out.join('\n');
       }
 
-      var currentLang = detectLang();
+      var initialLang = detectLangState();
+      var currentLang = initialLang.code;
+      var currentRtl = initialLang.rtl;
       var payload = parsePayload();
       var map = null;
+      var activeLayer = 'sat';
+      var satBase = null;
+      var satRef = null;
+      var osmLayer = null;
+      var satErrorCount = 0;
+      var manualLayerChoice = false;
 
       function getLangObj(code) {
         for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return LANGS[i];
         return LANGS[1];
+      }
+
+      function updateLayerButtons() {
+        var satBtn = document.getElementById('satLayerBtn');
+        var mapBtn = document.getElementById('mapLayerBtn');
+        if (!satBtn || !mapBtn) return;
+        satBtn.classList.toggle('active', activeLayer === 'sat');
+        mapBtn.classList.toggle('active', activeLayer === 'map');
+        satBtn.setAttribute('aria-pressed', activeLayer === 'sat' ? 'true' : 'false');
+        mapBtn.setAttribute('aria-pressed', activeLayer === 'map' ? 'true' : 'false');
+      }
+
+      function switchBaseLayer(mode, isAutoFallback) {
+        if (!map || !satBase || !osmLayer) return;
+        if (mode === 'map') {
+          if (map.hasLayer(satBase)) map.removeLayer(satBase);
+          if (satRef && map.hasLayer(satRef)) map.removeLayer(satRef);
+          if (!map.hasLayer(osmLayer)) osmLayer.addTo(map);
+          activeLayer = 'map';
+        } else {
+          if (!isAutoFallback) {
+            satErrorCount = 0;
+          }
+          if (map.hasLayer(osmLayer)) map.removeLayer(osmLayer);
+          if (!map.hasLayer(satBase)) satBase.addTo(map);
+          if (satRef && !map.hasLayer(satRef)) satRef.addTo(map);
+          activeLayer = 'sat';
+        }
+        updateLayerButtons();
       }
 
       function renderLanguageMenu() {
@@ -810,6 +992,7 @@
           btn.appendChild(spanCode);
           btn.addEventListener('click', function () {
             currentLang = l.code;
+            currentRtl = Boolean(l.rtl);
             menu.classList.remove('open');
             document.getElementById('langBtn').setAttribute('aria-expanded', 'false');
             applyLanguage();
@@ -821,10 +1004,13 @@
       function applyLanguage() {
         var langObj = getLangObj(currentLang);
         var tr = I18N[currentLang] || I18N.en;
-        document.documentElement.lang = langObj.code;
-        document.documentElement.dir = langObj.rtl ? 'rtl' : 'ltr';
+        document.documentElement.lang = currentRtl ? 'ar' : langObj.code;
+        document.documentElement.dir = (currentRtl || langObj.rtl) ? 'rtl' : 'ltr';
         document.title = tr.pageTitle;
         document.getElementById('langBtnText').textContent = langObj.code.toUpperCase();
+        document.getElementById('satLayerBtn').textContent = tr.layerSat;
+        document.getElementById('mapLayerBtn').textContent = tr.layerMap;
+        updateLayerButtons();
         renderLanguageMenu();
 
         if (!payload) {
@@ -836,26 +1022,29 @@
 
         var totalArea = 0, totalPerim = 0, totalPts = 0;
         payload.polys.forEach(function (poly) {
-          totalArea += poly.areaM2 > 0 ? poly.areaM2 : approxAreaM2(poly.pts);
-          totalPerim += poly.perimM > 0 ? poly.perimM : approxPerimM(poly.pts);
+          var computedArea = utmAreaM2(poly.pts);
+          var computedPerim = utmPerimM(poly.pts);
+          totalArea += computedArea > 0 ? computedArea : poly.areaM2;
+          totalPerim += computedPerim > 0 ? computedPerim : poly.perimM;
           totalPts += poly.pts.length;
         });
 
+        var areaDisplay = roundArea1(totalArea);
         document.getElementById('badgeText').textContent = tr.badge;
         document.getElementById('parcelTitle').textContent = payload.title || tr.untitled;
         document.getElementById('ownerLabel').textContent = tr.owner;
         document.getElementById('ownerValue').textContent = payload.owner || tr.notSet;
 
         document.getElementById('areaLabel').textContent = tr.area;
-        document.getElementById('areaVal').textContent = formatNum(totalArea, totalArea >= 1000 ? 0 : 1, langObj) + ' m²';
-        document.getElementById('areaHa').textContent = formatNum(totalArea / 10000, 3, langObj) + ' ha';
+        document.getElementById('areaVal').textContent = formatNum(areaDisplay, Math.abs(areaDisplay) < 1 && Math.abs(areaDisplay) > 0 ? 2 : 1, langObj) + ' m²';
+        document.getElementById('areaHa').textContent = formatNum(areaDisplay / 10000, 4, langObj) + ' ha';
 
         document.getElementById('perimLabel').textContent = tr.perimeter;
         if (totalPerim >= 1000) {
-          document.getElementById('perimVal').textContent = formatNum(totalPerim / 1000, 2, langObj) + ' km';
-          document.getElementById('perimSub').textContent = formatNum(totalPerim, 0, langObj) + ' m';
+          document.getElementById('perimVal').textContent = formatNum(totalPerim, 2, langObj) + ' m';
+          document.getElementById('perimSub').textContent = formatNum(totalPerim / 1000, 3, langObj) + ' km';
         } else {
-          document.getElementById('perimVal').textContent = formatNum(totalPerim, 1, langObj) + ' m';
+          document.getElementById('perimVal').textContent = formatNum(totalPerim, 2, langObj) + ' m';
           document.getElementById('perimSub').textContent = formatNum(totalPerim / 1000, 3, langObj) + ' km';
         }
 
@@ -869,6 +1058,15 @@
         document.getElementById('ctaText').textContent = tr.cta;
         document.getElementById('readonlyNote').textContent = tr.readonly;
       }
+
+      document.getElementById('satLayerBtn').addEventListener('click', function () {
+        manualLayerChoice = true;
+        switchBaseLayer('sat', false);
+      });
+      document.getElementById('mapLayerBtn').addEventListener('click', function () {
+        manualLayerChoice = true;
+        switchBaseLayer('map', false);
+      });
 
       document.getElementById('langBtn').addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -895,6 +1093,7 @@
         return;
       }
 
+      document.getElementById('layerSwitch').style.display = 'inline-flex';
       card.style.display = 'block';
       document.getElementById('ctaBtn').href = payload.downloadUrl;
       var center = computeCentroid(payload.polys);
@@ -921,17 +1120,74 @@
         map = L.map('map', {
           zoomControl: true,
           attributionControl: true
-        }).setView(center, 18);
+        }).setView(center, 16);
 
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 20,
+        var probeCanvas = document.createElement('canvas');
+        probeCanvas.width = 32;
+        probeCanvas.height = 32;
+        var probeCtx = probeCanvas.getContext ? probeCanvas.getContext('2d', { willReadFrequently: true }) : null;
+
+        function isEsriUnavailableTile(img) {
+          if (!probeCtx || !img || !img.complete || img.naturalWidth < 16) return false;
+          try {
+            probeCtx.clearRect(0, 0, 32, 32);
+            probeCtx.drawImage(img, 0, 0, 32, 32);
+            var data = probeCtx.getImageData(0, 0, 32, 32).data;
+            var total = data.length / 4;
+            var gray204Count = 0;
+            var monoCount = 0;
+            for (var i = 0; i < data.length; i += 4) {
+              var r = data[i], g = data[i + 1], b = data[i + 2];
+              var maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+              if (maxC - minC <= 10) {
+                monoCount++;
+                if (r >= 188 && r <= 220 && g >= 188 && g <= 220 && b >= 188 && b <= 220) {
+                  gray204Count++;
+                }
+              }
+            }
+            return (gray204Count / total) > 0.65 && (monoCount / total) > 0.90;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        satBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxNativeZoom: 17,
+          maxZoom: 21,
+          crossOrigin: 'anonymous',
           attribution: 'Satellite &copy; Esri'
-        }).addTo(map);
+        });
 
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 20,
+        satRef = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+          maxNativeZoom: 17,
+          maxZoom: 21,
           opacity: 0.72
-        }).addTo(map);
+        });
+
+        osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxNativeZoom: 19,
+          maxZoom: 21,
+          attribution: '&copy; OpenStreetMap contributors'
+        });
+
+        satBase.on('tileerror', function () {
+          if (manualLayerChoice || activeLayer !== 'sat') return;
+          satErrorCount++;
+          if (satErrorCount >= 2) {
+            switchBaseLayer('map', true);
+          }
+        });
+
+        satBase.on('tileload', function (ev) {
+          if (manualLayerChoice || activeLayer !== 'sat') return;
+          if (ev && ev.tile && isEsriUnavailableTile(ev.tile)) {
+            switchBaseLayer('map', true);
+          }
+        });
+
+        satBase.addTo(map);
+        satRef.addTo(map);
 
         var allLatLngs = [];
         payload.polys.forEach(function (poly) {
@@ -963,7 +1219,7 @@
           map.fitBounds(bounds, {
             paddingTopLeft: [36, 76],
             paddingBottomRight: [36, 260],
-            maxZoom: 19
+            maxZoom: 17
           });
         }
       }

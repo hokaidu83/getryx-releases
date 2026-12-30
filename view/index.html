@@ -457,7 +457,7 @@
           <span id="downloadKmlText">Download KML</span>
         </button>
       </div>
-      <a id="ctaBtn" class="btn btn-outline-green" href="https://hokaidu83.github.io/getryx-releases/download/" target="_blank" rel="noopener noreferrer">
+      <a id="ctaBtn" class="btn btn-outline-green" href="https://play.google.com/store/apps/details?id=com.getryx.mylandglobal" target="_blank" rel="noopener noreferrer">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         <span id="ctaText">Create your own land map</span>
       </a>
@@ -470,7 +470,7 @@
       <div class="brand-dot" style="margin:0 auto 14px;width:12px;height:12px;"></div>
       <h1 id="emptyTitle">No land data in this link</h1>
       <p id="emptyDesc">Open a valid share link generated from the My Land Global app to view the polygon on satellite imagery.</p>
-      <a id="emptyCtaBtn" class="btn btn-green" href="https://hokaidu83.github.io/getryx-releases/download/" target="_blank" rel="noopener noreferrer">
+      <a id="emptyCtaBtn" class="btn btn-green" href="https://play.google.com/store/apps/details?id=com.getryx.mylandglobal" target="_blank" rel="noopener noreferrer">
         <span id="emptyCtaText">Create your own land map</span>
       </a>
     </div>
@@ -479,7 +479,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     (function () {
-      var DEFAULT_DOWNLOAD = 'https://hokaidu83.github.io/getryx-releases/download/';
+      var DEFAULT_DOWNLOAD = 'https://play.google.com/store/apps/details?id=com.getryx.mylandglobal';
       var LANGS = [
         { code: 'id', name: 'Bahasa Indonesia', rtl: false, locale: 'id-ID', commaDec: true },
         { code: 'en', name: 'English', rtl: false, locale: 'en-US', commaDec: false },
@@ -760,7 +760,7 @@
           }
           if (!validPolys.length) return null;
           var rawUrl = (typeof obj.u === 'string' && /^https:\/\//.test(obj.u)) ? obj.u : DEFAULT_DOWNLOAD;
-          var dlUrl = /\/releases(\/|$)/.test(rawUrl) ? DEFAULT_DOWNLOAD : rawUrl;
+          var dlUrl = (/getryx-releases|github\.com\/.*\/releases/i.test(rawUrl)) ? DEFAULT_DOWNLOAD : rawUrl;
           return {
             title: typeof obj.t === 'string' ? obj.t.trim() : '',
             owner: typeof obj.o === 'string' ? obj.o.trim() : '',
@@ -1022,10 +1022,8 @@
 
         var totalArea = 0, totalPerim = 0, totalPts = 0;
         payload.polys.forEach(function (poly) {
-          var computedArea = utmAreaM2(poly.pts);
-          var computedPerim = utmPerimM(poly.pts);
-          totalArea += computedArea > 0 ? computedArea : poly.areaM2;
-          totalPerim += computedPerim > 0 ? computedPerim : poly.perimM;
+          totalArea += poly.areaM2 > 0 ? poly.areaM2 : utmAreaM2(poly.pts);
+          totalPerim += poly.perimM > 0 ? poly.perimM : utmPerimM(poly.pts);
           totalPts += poly.pts.length;
         });
 

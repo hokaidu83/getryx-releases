@@ -323,13 +323,13 @@
       color: var(--muted);
     }
     .vertex-pin {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: #0B0F0E;
       border: 2px solid #22C55E;
       color: #F8FAFC;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -752,6 +752,7 @@
             if (pts.length >= 3) {
               validPolys.push({
                 name: typeof poly.n === 'string' && poly.n.trim() ? poly.n.trim() : '',
+                owner: typeof poly.o === 'string' && poly.o.trim() ? poly.o.trim() : '',
                 areaM2: Number.isFinite(Number(poly.a)) && Number(poly.a) >= 0 ? Number(poly.a) : 0,
                 perimM: Number.isFinite(Number(poly.r)) && Number(poly.r) >= 0 ? Number(poly.r) : 0,
                 pts: pts
@@ -770,6 +771,20 @@
         } catch (e) {
           return null;
         }
+      }
+
+      function indexToAlphaPrefix(parcelIdx) {
+        var idx = Math.max(0, parcelIdx | 0);
+        var res = '';
+        do {
+          res = String.fromCharCode(65 + (idx % 26)) + res;
+          idx = Math.floor(idx / 26) - 1;
+        } while (idx >= 0);
+        return res;
+      }
+
+      function pointLabel(parcelIdx, totalPolys, ptOneBased) {
+        return totalPolys > 1 ? (indexToAlphaPrefix(parcelIdx) + String(ptOneBased)) : String(ptOneBased);
       }
 
       function computeCentroid(polys) {
@@ -1028,10 +1043,15 @@
         });
 
         var areaDisplay = roundArea1(totalArea);
+        var ownerList = [];
+        payload.polys.forEach(function (poly) {
+          if (poly.owner && ownerList.indexOf(poly.owner) === -1) ownerList.push(poly.owner);
+        });
+        var ownerDisplay = ownerList.length > 0 ? ownerList.join(' · ') : (payload.owner || tr.notSet);
         document.getElementById('badgeText').textContent = tr.badge;
         document.getElementById('parcelTitle').textContent = payload.title || tr.untitled;
         document.getElementById('ownerLabel').textContent = tr.owner;
-        document.getElementById('ownerValue').textContent = payload.owner || tr.notSet;
+        document.getElementById('ownerValue').textContent = ownerDisplay;
 
         document.getElementById('areaLabel').textContent = tr.area;
         document.getElementById('areaVal').textContent = formatNum(areaDisplay, Math.abs(areaDisplay) < 1 && Math.abs(areaDisplay) > 0 ? 2 : 1, langObj) + ' m²';
@@ -1188,27 +1208,34 @@
         satRef.addTo(map);
 
         var allLatLngs = [];
-        payload.polys.forEach(function (poly) {
+        var polyPalette = ['#22C55E', '#38BDF8', '#FBBF24', '#A78BFA'];
+        var totalPolys = payload.polys.length;
+        payload.polys.forEach(function (poly, polyIdx) {
+          var pColor = totalPolys > 1 ? polyPalette[polyIdx % polyPalette.length] : '#22C55E';
           var layer = L.polygon(poly.pts, {
-            color: '#22C55E',
+            color: pColor,
             weight: 3,
-            fillColor: '#22C55E',
+            fillColor: pColor,
             fillOpacity: 0.24
           }).addTo(map);
           poly.pts.forEach(function (pt, idx) {
             allLatLngs.push(pt);
+            var pLbl = pointLabel(polyIdx, totalPolys, idx + 1);
             L.marker(pt, {
               interactive: false,
               icon: L.divIcon({
                 className: '',
-                html: '<div class="vertex-pin">' + (idx + 1) + '</div>',
-                iconSize: [22, 22],
-                iconAnchor: [11, 11]
+                html: '<div class="vertex-pin" style="border-color:' + pColor + '">' + escapeXml(pLbl) + '</div>',
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
               })
             }).addTo(map);
           });
-          if (poly.name) {
-            layer.bindTooltip(poly.name, { direction: 'center' });
+          var tipParts = [];
+          if (poly.name) tipParts.push(poly.name);
+          if (poly.owner) tipParts.push(poly.owner);
+          if (tipParts.length) {
+            layer.bindTooltip(tipParts.join(' · '), { direction: 'center' });
           }
         });
 
